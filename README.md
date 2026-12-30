@@ -20,7 +20,7 @@
 
 ```
 bash scripts/verify-configs.sh
-  → 通过 38 · 失败 0 · 缺失 0 · 跳过 3     （16 组检查 C1–C16 全绿）
+  → 通过 39 · 失败 0 · 缺失 0 · 跳过 3     （16 组检查 C1–C16 全绿）
 
 bash scripts/verify-configs.sh --target ~/code/caishaodong.blog
   → 通过 3 · 失败 3 · 缺失 4 · 跳过 5     （体检真实项目，列出缺口）
@@ -118,7 +118,7 @@ git-config-files-demo/
 | C15 | 提交信息校验器正反用例 | 真实调用校验器 |
 | C16 | **改造工具自测**：dry-run → 落地 → 权限 → 幂等 | 临时仓库实跑 |
 
-### 过程中真实踩到的 6 个坑（都已写进代码注释）
+### 过程中真实踩到的 7 个坑（都已写进代码注释）
 
 | 坑 | 现象 | 结论 |
 |:--|:--|:--|
@@ -128,6 +128,7 @@ git-config-files-demo/
 | bash 3.2 在 UTF-8 locale 下把全角 `）` 吃进变量名 | `KEYWORD?: unbound variable` | 变量紧邻非 ASCII 标点时必须写 `${VAR}` |
 | `set -o pipefail` + `grep -q` 触发 **SIGPIPE** | 明明匹配成功却判失败（输出越长越易复现） | 先把输出抓进变量再判断，别在管道里用 `grep -q` |
 | `subject-case` 强制小写会**误伤专有名词** | `Python 矩阵…` 被判不合规 | conventional 预设本就不含此规则 → 降为警告级 |
+| GitHub 的 PR checkout 是**合并提交** | HEAD 信息是 `Merge xxx into yyy`，自检在 PR 上必然误报 | 自检夹具要**自带**，不能依赖仓库自身历史 |
 
 ---
 
