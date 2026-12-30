@@ -29,10 +29,10 @@ jobs:
         #    这里用两个仍受支持的长线版本做矩阵。
         python-version: ['3.11', '3.12']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # 需要完整历史才能校验 .git-blame-ignore-revs
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: 校验全部 Git 配置文件
