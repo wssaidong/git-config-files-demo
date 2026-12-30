@@ -470,6 +470,16 @@ if [ -f scripts/check-commit-msg.py ]; then
   else bad "合法提交信息被误拒"; fi
   if python3 scripts/check-commit-msg.py "$tmp_bad" >/dev/null 2>&1; then bad "非法提交信息（fix stuff）竟然通过了校验"
   else ok "非法提交信息被正确拒绝"; fi
+  # --range 模式的回归测试：拿本仓库最近两次提交当输入（CI 里对 PR 区间用同一段代码）
+  if git rev-parse HEAD~1 >/dev/null 2>&1; then
+    if python3 scripts/check-commit-msg.py --range HEAD~1..HEAD >/dev/null 2>&1; then
+      ok "--range 模式可用（本仓库最近一次提交通过校验）"
+    else
+      bad "--range 模式解析有误" "用 HEAD~1..HEAD 校验本仓库自己的提交都失败"
+    fi
+  else
+    skip "提交数不足 2 个，跳过 --range 回归测试"
+  fi
   rm -f "$tmp_ok" "$tmp_bad"
 else
   skip "无 scripts/check-commit-msg.py"

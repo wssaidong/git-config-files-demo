@@ -89,8 +89,10 @@ def check_file(path: str) -> int:
 
 def check_range(spec: str) -> int:
     try:
+        # 用 ASCII 记录分隔符（\x1e）与字段分隔符（\x1f）切分，
+        # 避免 %B 正文里出现空行时把记录切错。
         out = subprocess.run(
-            ["git", "log", "--format=%H%x00%B%x00", spec],
+            ["git", "log", "--format=%H%x1f%B%x1e", spec],
             capture_output=True, text=True, check=True,
         ).stdout
     except subprocess.CalledProcessError as exc:
@@ -98,20 +100,23 @@ def check_range(spec: str) -> int:
         return 1
 
     bad = 0
-    for chunk in out.split("\x00"):
-        if not chunk.strip():
+    checked = 0
+    for rec in out.split("\x1e"):
+        rec = rec.strip("\n")
+        if not rec.strip():
             continue
-        first, _, rest = chunk.partition("\n")
-        problems = validate(chunk)
+        sha, _, body = rec.partition("\x1f")
+        checked += 1
+        problems = validate(body)
         if problems:
             bad += 1
-            print(f"❌ {first[:12]}")
+            print(f"❌ {sha[:12]}")
             for p in problems:
                 print(f"   - {p}")
     if bad:
-        print(f"\n{bad} 个提交不符合 Conventional Commits")
+        print(f"\n{bad}/{checked} 个提交不符合 Conventional Commits")
         return 1
-    print("✅ 该区间内所有提交信息均符合规范")
+    print(f"✅ 该区间内 {checked} 个提交信息均符合规范")
     return 0
 
 
