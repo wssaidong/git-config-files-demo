@@ -371,15 +371,20 @@ fi
 sec "[C11] .mailmap —— 合并同一作者的多身份"
 # ─────────────────────────────────────────────────────────────
 if [ -f .mailmap ]; then
-  if git log --use-mailmap --format='%aN <%aE>' 2>/dev/null | grep -qi 'Wilson'; then
+  # ⚠️ 不要写成 `git log ... | grep -q`：grep -q 命中即退出 → git log 收到 SIGPIPE →
+  #    在 `set -o pipefail` 下整个管道状态非零，会把"匹配成功"误判成"匹配失败"。
+  #    先把输出抓进变量，再判断。
+  mapped=$(git log -n 20 --use-mailmap --format='%aN <%aE>' 2>/dev/null || true)
+  if printf '%s' "$mapped" | grep -qi 'Wilson'; then
     ok "git log --use-mailmap 已把工作身份合并到主身份 Wilson"
   else
     bad "mailmap 未生效" "用 --use-mailmap 后仍看不到规范身份"
   fi
-  raw=$(git log --no-use-mailmap --format='%aE' 2>/dev/null | grep -c '@work.com' || true)
+  raw_all=$(git log --no-use-mailmap --format='%aE' 2>/dev/null || true)
+  raw=$(printf '%s\n' "$raw_all" | grep -c '@work.com' || true)
   if [ "${raw:-0}" -gt 0 ]; then
     ok "原始历史里确实存在 @work.com 身份（${raw} 个提交）→ 映射真的在起作用"
-    ok "对照：原始 $(git log --no-use-mailmap --format='%aE' -1) → 映射后 $(git log --use-mailmap --format='%aE' -1)"
+    ok "对照：原始 $(printf '%s\n' "$raw_all" | head -1) → 映射后 $(printf '%s' "$mapped" | head -1)"
   else
     skip "历史里没有 @work.com 身份的提交"
   fi
