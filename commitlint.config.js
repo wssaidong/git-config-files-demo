@@ -25,7 +25,11 @@ module.exports = {
         'revert',
       ],
     ],
-    'subject-case': [2, 'never', ['sentence-case', 'start-case', 'pascal-case', 'upper-case']],
+    // ⚠️ subject-case 设为**警告级(1)**而不是错误级(2)：
+    //    commitlint 的 conventional 预设本身**不含**这条规则；
+    //    强制小写开头会误伤 "Python 矩阵…" / "CI 矩阵…" 这类专有名词开头的正常主题。
+    // 想让团队强制小写祈使句，把下面的 1 改成 2 即可。
+    'subject-case': [1, 'never', ['sentence-case', 'start-case', 'pascal-case', 'upper-case']],
     'header-max-length': [2, 'always', 72],
     'body-max-line-length': [2, 'always', 100],
   },

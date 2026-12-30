@@ -27,13 +27,14 @@ MAX_HEADER = 72
 HEADER_RE = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^()]+)\))?(?P<bang>!)?: (?P<subject>.+)$")
 
 
-def validate(msg: str) -> list[str]:
-    """返回问题列表，空列表表示通过"""
+def validate(msg: str) -> tuple[list[str], list[str]]:
+    """返回 (问题列表, 警告列表)；问题非空即判定为不通过"""
     problems: list[str] = []
+    warnings: list[str] = []
 
     lines = msg.strip().splitlines()
     if not lines:
-        return ["提交信息为空"]
+        return ["提交信息为空"], warnings
     header = lines[0].strip()
 
     if len(header) > MAX_HEADER:
@@ -45,7 +46,7 @@ def validate(msg: str) -> list[str]:
             "主题行不符合 Conventional Commits："
             f"应为 <type>(<scope>): <subject>，实际为「{header}」"
         )
-        return problems
+        return problems, warnings
 
     if m.group("type") not in TYPES:
         problems.append(
@@ -55,15 +56,26 @@ def validate(msg: str) -> list[str]:
     subject = m.group("subject")
     if subject.endswith("."):
         problems.append("主题行句末不要加句号")
-    if subject[:1].isupper():
-        problems.append("主题行首字母应小写（祈使句，如「弱市环境改为不开仓」）")
     if subject.lower() in {"update", "fix", "changes", "wip", "test"}:
         problems.append(f"主题行「{subject}」信息量不足，写清改了什么")
+
+    # ⚠️ 首字母大写只做**警告**，不判失败：
+    #    commitlint 的 conventional 预设本身**不含** subject-case；
+    #    强制小写开头会误伤 "Python 矩阵…" / "CI 矩阵…" 这类专有名词开头的正常主题。
+    if subject[:1].isupper():
+        warnings.append(
+            "主题行首字母是大写（部分团队要求小写祈使句；本项目按 conventional 预设只提示不拦截）"
+        )
 
     if len(lines) > 1 and lines[1].strip():
         problems.append("主题行与正文之间应空一行")
 
-    return problems
+    return problems, warnings
+
+
+def _emit_warnings(warnings: list[str]) -> None:
+    for w in warnings:
+        print(f"   ⚠️  {w}")
 
 
 def check_file(path: str) -> int:
@@ -76,7 +88,8 @@ def check_file(path: str) -> int:
 
     # git 在文件里注入的注释行直接去掉
     msg = "\n".join(line for line in msg.splitlines() if not line.startswith("#"))
-    problems = validate(msg)
+    problems, warnings = validate(msg)
+    _emit_warnings(warnings)
     if problems:
         print(f"❌ 提交信息不符合规范（{path}）：")
         for p in problems:
@@ -107,7 +120,8 @@ def check_range(spec: str) -> int:
             continue
         sha, _, body = rec.partition("\x1f")
         checked += 1
-        problems = validate(body)
+        problems, warnings = validate(body)
+        _emit_warnings(warnings)
         if problems:
             bad += 1
             print(f"❌ {sha[:12]}")
