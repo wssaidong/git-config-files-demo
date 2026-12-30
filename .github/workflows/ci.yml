@@ -24,7 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.12']
+        # ⚠️ Python 3.9 已 EOL，新的 GitHub runner（Ubuntu 26.04）不再提供该版本，
+        #    setup-python 会报 "The version '3.9' ... was not found for Ubuntu 26.04"。
+        #    这里用两个仍受支持的长线版本做矩阵。
+        python-version: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
         with:
