@@ -1,0 +1,203 @@
+# Git 配置文件清单（机器可读）
+#
+# 用途：
+#   1. scripts/standardize.sh 读它来决定"给目标仓库补哪些文件"
+#   2. AI Agent 读它来做取舍判断（不要在代码里另抄一份清单）
+#
+# 字段说明：
+#   category    分类
+#   priority    required | recommended | optional
+#   applies_to  适用 profile：base / node / python / go
+#   installer   copy（直接复制） | skip（工具不生成，需人工/agent 补）
+#   verify      体检脚本里对应的检查项编号
+version: 1
+
+profiles:
+  base:
+    description: 任何项目都适用的通用 8 件套
+    files:
+      - .gitignore
+      - .gitattributes
+      - .editorconfig
+      - .gitmessage
+      - .husky/pre-commit
+      - .husky/commit-msg
+      - .github/workflows/ci.yml
+      - .github/CODEOWNERS
+  node:
+    extends: base
+    description: 在 base 之上加 Node 专属
+    files:
+      - package.json
+      - commitlint.config.js
+  python:
+    extends: base
+    description: 在 base 之上加 Python 专属
+    files:
+      - .pre-commit-config.yaml
+  go:
+    extends: base
+    description: 在 base 之上加 Go 专属（缩进用 tab）
+    files: []
+
+files:
+  - path: .gitignore
+    category: ignore
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C1]
+    notes: >
+      必须按项目语言调整：node_modules/、__pycache__/、bin/、dist/、.env。
+      永远不要忽略 .env.example。
+
+  - path: .gitattributes
+    category: attributes
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C2]
+    notes: >
+      统一 eol=lf；*.bat/*.cmd/*.ps1 保留 eol=crlf；二进制标 binary；
+      生成物标 linguist-generated。它是跨平台一致性的唯一可靠来源。
+
+  - path: .editorconfig
+    category: style
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C3]
+    notes: >
+      Python 缩进 4、JS 缩进 2、Go/Makefile 用 tab。EditorConfig 只管编辑器行为，
+      不能替代 prettier / ruff format / gofmt。
+
+  - path: .gitmessage
+    category: commit
+    priority: recommended
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C4]
+    notes: >
+      提交模板。启用方式：git config --local commit.template .gitmessage。
+      模板里的 # 行是注释，实际填写时要删掉 #。
+
+  - path: .husky/pre-commit
+    category: hooks
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C6]
+    requires: .husky/commit-msg
+    notes: >
+      必须 chmod 755 且 core.hooksPath=.husky，否则等于没装。
+      本仓库版本只跑零依赖校验器；真实项目可改成 npx lint-staged。
+
+  - path: .husky/commit-msg
+    category: hooks
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C6, C15]
+    notes: 零依赖提交信息校验，对应 commitlint 的核心规则。
+
+  - path: .github/workflows/ci.yml
+    category: ci
+    priority: required
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C7]
+    notes: >
+      必含 concurrency.cancel-in-progress、permissions、timeout-minutes、matrix。
+      本仓库版本跑零依赖校验器；真实项目把 run 步骤换成项目自己的 lint/test。
+
+  - path: .github/CODEOWNERS
+    category: collaboration
+    priority: recommended
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C8]
+    notes: >
+      owner 用空格分隔，不能用逗号。位置优先级 .github/ > docs/ > 根目录，只留一个。
+      standardize.sh 会用 git remote 推断的 owner 替换占位符。
+
+  - path: .github/PULL_REQUEST_TEMPLATE.md
+    category: collaboration
+    priority: optional
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: []
+    notes: PR 描述模板，降低评审成本。
+
+  - path: .github/ISSUE_TEMPLATE/bug_report.yml
+    category: collaboration
+    priority: optional
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: []
+    notes: Issue 表单（GitHub Forms 语法）。
+
+  - path: .github/dependabot.yml
+    category: dependency
+    priority: recommended
+    applies_to: [base, node, python, go]
+    installer: copy
+    verify: [C9]
+    notes: 必须配 groups，否则一次升级开几十个 PR，团队会全部忽略。
+
+  - path: .pre-commit-config.yaml
+    category: hooks
+    priority: recommended
+    applies_to: [python]
+    installer: copy
+    verify: [C12]
+    notes: Python 项目的提交前检查（ruff / check-yaml / detect-private-key）。首次运行需联网。
+
+  - path: commitlint.config.js
+    category: commit
+    priority: recommended
+    applies_to: [node]
+    installer: copy
+    verify: [C5]
+    notes: 需要 npm i -D @commitlint/cli @commitlint/config-conventional。零依赖替代品是 scripts/check-commit-msg.py。
+
+  - path: package.json
+    category: toolchain
+    priority: optional
+    applies_to: [node]
+    installer: skip
+    verify: [C14]
+    notes: >
+      目标项目通常已有 package.json，不要覆盖。工具只在缺失时给一份含 lint-staged 的骨架。
+
+  - path: .git-blame-ignore-revs
+    category: history
+    priority: optional
+    applies_to: [base, node, python, go]
+    installer: skip
+    verify: [C10]
+    notes: 只能填"纯格式化提交"的 40 位 SHA，且该 SHA 必须真实存在于仓库历史。工具不自动生成。
+
+  - path: .mailmap
+    category: identity
+    priority: optional
+    applies_to: [base, node, python, go]
+    installer: skip
+    verify: [C11]
+    notes: 合并同一作者的多身份。工具不自动生成，需要知道真实的旧邮箱。
+
+  - path: docs/gitconfig-global.example
+    category: reference
+    priority: optional
+    applies_to: [base, node, python, go]
+    installer: skip
+    verify: [C13]
+    notes: 这是"个人全局配置"的样例，属于参考文档，不属于仓库必备文件。
+
+# ── 明确不做的事（agent 必须知道边界）──────────────────────────────
+do_not:
+  - 不要修改目标仓库的 ~/.gitconfig（全局）
+  - 不要 rebase / amend / reset 已有提交
+  - 不要覆盖目标仓库已存在的同类配置（除非 --force，且会先备份）
+  - 不要在标准化任务里改业务代码
+  - 不要为了让检查通过而删除检查项
+  - 不要 git add -A
