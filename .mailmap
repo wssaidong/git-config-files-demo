@@ -1,0 +1,9 @@
+# .mailmap —— 把同一个人的多个身份合并成一个
+#
+# 格式：<规范姓名> <规范邮箱> <别名姓名> <别名邮箱>
+# 效果：git log --use-mailmap 后，别名身份会显示成规范身份
+#
+# 演示：本仓库历史里有一个用 wilson@work.com 提交的 commit，
+#       mailmap 把它映射回 Wilson <wilson@example.com>。
+
+Wilson <wilson@example.com> Wilson <wilson@work.com>

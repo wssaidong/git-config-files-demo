@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+# .gitignore —— 决定"什么不追踪"
+# 配套验证：scripts/verify-configs.sh 的 [C1] 组
+# 官方文档：https://git-scm.com/docs/gitignore
+# ─────────────────────────────────────────────────────────────
+
+# ── 依赖 ──
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# ── 构建产物 ──
+dist/
+build/
+target/
+*.egg-info/
+
+# ⭐ 演示 1：目录规则对"任意层级"的 build 目录生效
+#   samples/build/app.js 会被下面这行忽略
+build/
+
+# ── 环境变量：只放模板，真值永不进库 ──
+.env
+.env.local
+!.env.example
+
+# ── IDE ──
+.idea/
+.vscode/
+!.vscode/settings.json
+
+# ── 系统 ──
+.DS_Store
+Thumbs.db
+
+# ── 日志 ──
+*.log
+
+# ⭐ 演示 2：否定规则 —— 后面写的规则赢
+#   *.log 忽略了所有日志，这行把 samples/keep.log 救回来
+!samples/keep.log
+
+# ⭐ 演示 3：已追踪文件 + 被忽略 = .gitignore 失效
+#   samples/tracked-but-ignored.txt 会被提交进仓库（需 git add -f），
+#   但它同时出现在这里 → 证明 .gitignore 对"已追踪文件"完全无效
+samples/tracked-but-ignored.txt
+
+# ── 演示专用 ──
+demo-tmp/

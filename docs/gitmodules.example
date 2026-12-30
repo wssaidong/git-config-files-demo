@@ -1,0 +1,23 @@
+# docs/gitmodules.example —— .gitmodules 的三段式样例
+#
+# 真正的 .gitmodules 由 `git submodule add` 自动生成，格式如下。
+# 本仓库**不真的初始化子模块**（避免 clone 时拉不进来），只做语法参考。
+#
+# 常用命令：
+#   git submodule add <url> <path>          # 添加（会自动写 .gitmodules）
+#   git submodule update --init --recursive # 克隆后初始化
+#   git submodule sync --recursive          # URL 变更后同步
+
+[submodule "libs/common"]
+	path = libs/common
+	url = git@github.com:your-org/common.git
+	branch = main
+	shallow = true
+	ignore = dirty
+[submodule "libs/common"]
+	update = checkout
+
+[submodule "libs/tools"]
+	path = libs/tools
+	url = https://github.com/your-org/tools.git
+	branch = main

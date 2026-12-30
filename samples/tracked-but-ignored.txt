@@ -1,0 +1,6 @@
+这个文件同时满足两个条件：
+  1. 它在 .gitignore 里（被忽略）
+  2. 它已经被 git add -f 提交进索引（被追踪）
+
+结果：.gitignore 对它完全无效 —— 这就是"密钥误提交"类事故的机制。
+用 `git ls-files samples/tracked-but-ignored.txt` 能看到它仍在索引里。

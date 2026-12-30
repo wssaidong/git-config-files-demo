@@ -1,0 +1,34 @@
+version: 2
+
+updates:
+  # ── GitHub Actions ──
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  # ── npm ──
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # ⭐ 关键：分组。不分组时一次升级会开几十个 PR，团队直接全部忽略
+    groups:
+      dev-deps:
+        patterns:
+          - '@commitlint/*'
+          - 'husky'
+          - 'lint-staged'
+          - 'prettier'
+      lint:
+        patterns:
+          - 'eslint*'
+    ignore:
+      # 已知有问题的版本，先钉住
+      - dependency-name: 'webpack'
+        versions: ['5.0.0']

@@ -1,0 +1,21 @@
+# .gitmessage —— 提交信息模板
+# 启用：git config commit.template .gitmessage
+#      （scripts/bootstrap.sh 会自动配好）
+# 校验：scripts/check-commit-msg.py（零依赖版，对应 commitlint 的核心规则）
+
+# 格式：<type>(<scope>): <subject>
+#
+# type: feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
+#
+# 例：
+#   feat(regime): 弱市环境改为不开仓
+#   fix(gitignore): 补上 samples/keep.log 的否定规则
+#
+# 规则：
+#   - 主题行 ≤ 72 字符，祈使句开头，句末不加句号
+#   - 正文空一行，说明"为什么改"而不是"改了什么"
+#   - 破坏性变更在正文加 BREAKING CHANGE: 说明
+
+feat(<scope>): <一句话描述>
+
+<正文：动机、影响面、关联 issue>

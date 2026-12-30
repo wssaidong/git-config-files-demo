@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""
+check-commit-msg.py —— 零依赖的提交信息校验器
+
+对应 commitlint 的核心规则（type-enum / header-max-length / subject-case /
+禁止句末句号），与 commitlint.config.js 保持一致。
+
+用法：
+    python3 scripts/check-commit-msg.py <msg-file>      # 校验单个文件
+    python3 scripts/check-commit-msg.py --range A..B    # 校验一段提交区间
+
+退出码：0 = 通过，1 = 不通过。
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+
+TYPES = [
+    "feat", "fix", "docs", "style", "refactor", "perf",
+    "test", "build", "ci", "chore", "revert",
+]
+
+MAX_HEADER = 72
+HEADER_RE = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^()]+)\))?(?P<bang>!)?: (?P<subject>.+)$")
+
+
+def validate(msg: str) -> list[str]:
+    """返回问题列表，空列表表示通过"""
+    problems: list[str] = []
+
+    lines = msg.strip().splitlines()
+    if not lines:
+        return ["提交信息为空"]
+    header = lines[0].strip()
+
+    if len(header) > MAX_HEADER:
+        problems.append(f"主题行 {len(header)} 字符 > {MAX_HEADER}")
+
+    m = HEADER_RE.match(header)
+    if not m:
+        problems.append(
+            "主题行不符合 Conventional Commits："
+            f"应为 <type>(<scope>): <subject>，实际为「{header}」"
+        )
+        return problems
+
+    if m.group("type") not in TYPES:
+        problems.append(
+            f"type 必须是 {'/'.join(TYPES)} 之一，实际为「{m.group('type')}」"
+        )
+
+    subject = m.group("subject")
+    if subject.endswith("."):
+        problems.append("主题行句末不要加句号")
+    if subject[:1].isupper():
+        problems.append("主题行首字母应小写（祈使句，如「弱市环境改为不开仓」）")
+    if subject.lower() in {"update", "fix", "changes", "wip", "test"}:
+        problems.append(f"主题行「{subject}」信息量不足，写清改了什么")
+
+    if len(lines) > 1 and lines[1].strip():
+        problems.append("主题行与正文之间应空一行")
+
+    return problems
+
+
+def check_file(path: str) -> int:
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            msg = fh.read()
+    except OSError as exc:
+        print(f"❌ 读取失败：{exc}", file=sys.stderr)
+        return 1
+
+    # git 在文件里注入的注释行直接去掉
+    msg = "\n".join(line for line in msg.splitlines() if not line.startswith("#"))
+    problems = validate(msg)
+    if problems:
+        print(f"❌ 提交信息不符合规范（{path}）：")
+        for p in problems:
+            print(f"   - {p}")
+        print("\n   正确示例：feat(regime): 弱市环境改为不开仓")
+        return 1
+    print(f"✅ 提交信息符合规范（{path}）")
+    return 0
+
+
+def check_range(spec: str) -> int:
+    try:
+        out = subprocess.run(
+            ["git", "log", "--format=%H%x00%B%x00", spec],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    except subprocess.CalledProcessError as exc:
+        print(f"❌ 读取提交区间失败：{exc.stderr.strip()}", file=sys.stderr)
+        return 1
+
+    bad = 0
+    for chunk in out.split("\x00"):
+        if not chunk.strip():
+            continue
+        first, _, rest = chunk.partition("\n")
+        problems = validate(chunk)
+        if problems:
+            bad += 1
+            print(f"❌ {first[:12]}")
+            for p in problems:
+                print(f"   - {p}")
+    if bad:
+        print(f"\n{bad} 个提交不符合 Conventional Commits")
+        return 1
+    print("✅ 该区间内所有提交信息均符合规范")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(__doc__)
+        return 1
+    if argv[1] == "--range":
+        if len(argv) < 3:
+            print("用法：--range A..B")
+            return 1
+        return check_range(argv[2])
+    return check_file(argv[1])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

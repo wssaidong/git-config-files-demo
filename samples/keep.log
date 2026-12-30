@@ -1,0 +1,3 @@
+这是一个本该被忽略的日志文件。
+.gitignore 里先写了 *.log，又用 !samples/keep.log 把它救回来。
+用 `git check-ignore -v samples/keep.log` 会返回"未忽略"。

@@ -1,0 +1,27 @@
+{
+  "name": "git-config-files-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Git 配置文件全景的可运行 demo：20 个配置文件 + 零依赖自检脚本",
+  "license": "MIT",
+  "scripts": {
+    "verify": "bash scripts/verify-configs.sh",
+    "check:commit": "python3 scripts/check-commit-msg.py",
+    "bootstrap": "bash scripts/bootstrap.sh"
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.py": ["ruff check --fix", "ruff format"],
+    "*.{json,yml,yaml,md}": ["prettier --write"]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "husky": "^9.1.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,18 @@
+# .github/CODEOWNERS —— 改到谁的文件，就自动请谁评审
+#
+# 位置优先级：.github/CODEOWNERS > docs/CODEOWNERS > 根目录 CODEOWNERS
+# ⚠️ 多个位置同时存在时，只有最靠前的那个生效
+# ⚠️ owner 之间用**空格**分隔，不要用逗号
+
+# 默认：所有文件归维护者
+*                                       @wssaidong
+
+# 配置类文件归维护者
+.github/                                @wssaidong
+scripts/                                @wssaidong
+
+# 示例目录
+samples/                                @wssaidong
+
+# 文档
+*.md                                     @wssaidong

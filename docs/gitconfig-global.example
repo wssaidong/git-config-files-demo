@@ -1,0 +1,69 @@
+# ═════════════════════════════════════════════════════════════
+# docs/gitconfig-global.example —— ~/.gitconfig 的推荐写法样例
+#
+# 用法：复制到 ~/.gitconfig，或用 include 引入：
+#   [include]
+#       path = ~/.gitconfig.example
+#
+# ⚠️ 关键坑：includeIf 的 gitdir 目录写法**必须带结尾斜杠**，
+#    否则会变成前缀匹配，误伤同级目录。
+#
+# 配套验证：scripts/verify-configs.sh 的 [C13] 组
+# ═════════════════════════════════════════════════════════════
+
+[user]
+	name = Wilson
+	email = wilson@example.com
+
+[init]
+	defaultBranch = main
+
+[core]
+	autocrlf = input
+	hooksPath = .husky
+	excludesFile = ~/.gitignore_global
+	pager = delta
+
+[commit]
+	template = .gitmessage
+	gpgsign = false
+
+[tag]
+	gpgsign = false
+
+[pull]
+	rebase = true
+	ff = only
+
+[rebase]
+	autosquash = true
+	updateRefs = true
+
+[push]
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[rerere]
+	enabled = true
+
+[merge]
+	conflictstyle = zdiff3
+
+[diff]
+	algorithm = histogram
+
+[alias]
+	st = status -sb
+	lg = log --oneline --graph --decorate -20
+	co = checkout
+	amend = commit --amend --no-edit
+
+# ⭐ 按仓库目录给不同配置：目录写法必须带结尾斜杠
+[includeIf "gitdir:~/code/work/"]
+	path = ~/.gitconfig-work
+
+[includeIf "gitdir:~/code/personal/"]
+	path = ~/.gitconfig-personal

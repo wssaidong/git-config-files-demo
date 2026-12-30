@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# .husky/commit-msg —— 提交信息格式门禁
+#
+# 对应 commitlint 的核心规则（type-enum / header-max-length / subject-case），
+# 但**零依赖**：不需要 npm install，clone 完立刻生效。
+#
+# 用法（git 会自动调用，参数是提交信息文件路径）：
+#   .husky/commit-msg <msg-file>
+set -euo pipefail
+
+MSG_FILE="${1:?需要提交信息文件路径}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+python3 "${SCRIPT_DIR}/../scripts/check-commit-msg.py" "${MSG_FILE}"

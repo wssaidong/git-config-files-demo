@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# .husky/pre-commit —— 提交前的自检门禁
+#
+# ⭐ 关键点：.husky/ 目录被提交进版本库，所以**每个克隆者**都会得到同样的钩子；
+#            而 .git/hooks/ 目录永远不受版本控制。
+#
+# 启用（scripts/bootstrap.sh 会做）：
+#   git config core.hooksPath .husky
+#
+# 这里刻意用零依赖脚本，保证 clone 完就能跑，不强制装 npm。
+set -euo pipefail
+
+echo "🔍 pre-commit：校验仓库配置文件自洽性…"
+bash "$(dirname "$0")/../scripts/verify-configs.sh" --quiet
+echo "✅ 配置自检通过"
